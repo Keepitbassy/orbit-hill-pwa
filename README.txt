@@ -1,1 +1,2 @@
 Publica todos los archivos juntos en un sitio HTTPS (GitHub Pages). Abre la URL en Safari, espera la carga, añade a pantalla de inicio y prueba en modo avión. TV: conecta gamepads al dispositivo que ejecuta el juego, pulsa A/✕ en sala para unirte, X/□ cambia clase antes de iniciar. KOTH: respawn automático 0.8 s. No hay conexión entre dispositivos en esta versión. Experimental; prueba en hardware real pendiente.
+V11 Twin Stick: speed 480, projectile 1800, range 750, damage 15, nominal 8 shots/s; server rate guard.
