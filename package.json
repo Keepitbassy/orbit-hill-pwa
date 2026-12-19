@@ -1,0 +1,17 @@
+{
+  "name": "orbit-hill-season-online",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node online/build.mjs",
+    "start": "node .season-online/server/server.js",
+    "test": "node --test online/season.test.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ws": "8.22.0"
+  }
+}
