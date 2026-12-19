@@ -31,6 +31,8 @@ test('Season Zero: HTML, dos pilotos, invitación y movimiento en Caos y KOTH', 
   const html = await home.text();
   assert.match(html, /Season Zero · En línea/);
   assert.match(html, /Jugar con amigos/);
+  assert.match(html, /inputmode="numeric"/);
+  assert.match(html, /Mostrar QR/);
   assert.doesNotMatch(html, /globalThis\.WebSocket = LocalSocket/);
   assert.equal((await (await fetch(base + '/health')).json()).edition, 'season-zero-online');
   assert.equal((await fetch(base + '/online/server.js')).status, 404);
@@ -42,12 +44,14 @@ test('Season Zero: HTML, dos pilotos, invitación y movimiento en Caos y KOTH', 
     await Promise.all([a.open, b.open]);
     a.send({t:'create', mode, arena:'classic', battlefield:'orbit', name:'Roberto', snapshotReuse:true});
     const host = await a.until(f => f.t === 'welcome');
-    assert.match(host.code, /^[A-Z2-9]{4}$/);
+    assert.match(host.code, /^[0-9]{4}$/);
     assert.ok(!codes.has(host.code));
     codes.add(host.code);
     assert.equal(host.mode, mode);
     assert.equal(host.battlefield, 'orbit');
     assert.deepEqual(host.modes.map(x => x.mode), ['chaos','koth']);
+    b.send({t:'join', code:'ABCD', name:'Invitado'});
+    await b.until(f => f.t === 'error' && f.code === 'codigo_invalido');
     b.send({t:'join', code:host.code, name:'Invitado', snapshotReuse:true});
     const guest = await b.until(f => f.t === 'welcome');
     assert.equal(guest.code, host.code);

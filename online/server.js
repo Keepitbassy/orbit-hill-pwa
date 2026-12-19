@@ -2,6 +2,7 @@
 // Node puro + `ws`. Bind local por defecto (127.0.0.1); para LAN usar
 // `npm run start:lan` (ORBIT_HILL_HOST=0.0.0.0).
 
+import { randomInt } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import { createServer as createHttpServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
@@ -73,7 +74,7 @@ export function createGameServer(options = {}) {
   } = options;
 
   const seasonModes = listModes(SEASON_MODES);
-  const manager = new RoomManager({ rng, modes: seasonModes });
+  const manager = new RoomManager({ rng, modes: seasonModes, codeGen: () => String(randomInt(10000)).padStart(4, '0') });
   const profiler = new ServerProfiler();
   const staticHandler = createStaticHandler({ publicDir, sharedDir });
 
@@ -137,6 +138,7 @@ export function createGameServer(options = {}) {
       room: null,
       limiter: new RateLimiter({ rate: NET.msgsPerSecond, burst: NET.msgBurst }),
       strikes: 0,
+      failedJoins: [],
       isAlive: true,
       rematchVote: false,
       connectedAt: Date.now(),
@@ -246,8 +248,15 @@ export function createGameServer(options = {}) {
       client.send({ t: 'error', code: 'codigo_invalido', message: 'Código de sala inválido.' });
       return;
     }
+    const now = Date.now();
+    client.failedJoins = client.failedJoins.filter(at => now - at < 30000);
+    if (client.failedJoins.length >= 8) {
+      client.send({ t: 'error', code: 'espera', message: 'Espera 30 segundos y verifica el código.' });
+      return;
+    }
     const room = manager.getRoom(code);
     if (!room) {
+      client.failedJoins.push(now);
       client.send({ t: 'error', code: 'sala_no_existe', message: `No existe la sala ${code}.` });
       return;
     }
